@@ -1,0 +1,122 @@
+{% extends 'carmaintenance/base.html' %}
+
+{% block title %}Vehicles - Car Maintenance{% endblock %}
+
+{% block page_icon %}<i class="fas fa-car"></i>{% endblock %}
+{% block page_heading %}My Vehicles{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Search and Add Button -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <form method="get" class="d-flex gap-2">
+                <input type="text" name="q" class="form-control" placeholder="Search by make, model, plate..." value="{{ search_query }}">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Search
+                </button>
+                {% if search_query %}
+                <a href="{% url 'carmaintenance:car_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Clear
+                </a>
+                {% endif %}
+            </form>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'carmaintenance:car_create' %}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Add New Vehicle
+            </a>
+        </div>
+    </div>
+
+    <!-- Vehicles List -->
+    {% if cars %}
+    <div class="row">
+        {% for car in cars %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 vehicle-card">
+                <div class="card-body">
+                    <h5 class="card-title">{{ car.make }} {{ car.model }}</h5>
+                    <p class="text-muted">{{ car.year }}</p>
+
+                    <div class="vehicle-info">
+                        <p>
+                            <strong>Plate:</strong>
+                            <span class="badge bg-primary">{{ car.license_plate }}</span>
+                        </p>
+                        <p>
+                            <strong>Owner:</strong> {{ car.owner_name }}
+                        </p>
+                        <p>
+                            <strong>Mileage:</strong> {{ car.current_mileage|floatformat:0 }} km
+                        </p>
+                        <p>
+                            <strong>Fuel:</strong> {{ car.get_fuel_type_display }}
+                        </p>
+                        <p>
+                            <strong>Status:</strong>
+                            {% if car.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                <div class="card-footer bg-light">
+                    <div class="btn-group w-100">
+                        <a href="{% url 'carmaintenance:car_detail' car.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        <a href="{% url 'carmaintenance:car_update' car.pk %}" class="btn btn-sm btn-warning">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="{% url 'carmaintenance:car_delete' car.pk %}" class="btn btn-sm btn-danger">
+                            <i class="fas fa-trash"></i> Delete
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if cars.has_other_pages %}
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+            {% if cars.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1">First</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ cars.previous_page_number }}">Previous</a>
+            </li>
+            {% endif %}
+
+            {% for num in cars.paginator.page_range %}
+            <li class="page-item {% if num == cars.number %}active{% endif %}">
+                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+            </li>
+            {% endfor %}
+
+            {% if cars.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ cars.next_page_number }}">Next</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ cars.paginator.num_pages }}">Last</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        No vehicles found. <a href="{% url 'carmaintenance:car_create' %}">Create one now</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'carmaintenance/base.html' %}
+
+{% block title %}Confirm Delete - Car Maintenance{% endblock %}
+
+{% block page_icon %}<i class="fas fa-exclamation-triangle"></i>{% endblock %}
+{% block page_heading %}Confirm Delete{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> Confirm Deletion
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning" role="alert">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Are you sure you want to delete this {{ object_type }}?</strong>
+                    </div>
+
+                    <div class="bg-light p-3 rounded mb-4">
+                        <h6 class="mb-2">Item to be deleted:</h6>
+                        <p class="mb-0">
+                            <strong class="fs-5">{{ object }}</strong>
+                        </p>
+                    </div>
+
+                    <div class="alert alert-danger" role="alert">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <strong>Warning:</strong> This action cannot be undone!
+                    </div>
+
+                    <form method="post" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger flex-grow-1">
+                            <i class="fas fa-trash"></i> Yes, Delete Permanently
+                        </button>
+                        <a href="javascript:history.back()" class="btn btn-secondary flex-grow-1">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

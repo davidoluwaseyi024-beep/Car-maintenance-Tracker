@@ -1,0 +1,168 @@
+{% extends 'carmaintenance/base.html' %}
+
+{% block title %}Dashboard - Car Maintenance{% endblock %}
+
+{% block page_icon %}<i class="fas fa-dashboard"></i>{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-icon bg-primary">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Total Vehicles</p>
+                        <h3 class="stat-value">{{ total_cars }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-icon bg-warning">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Maintenance Records</p>
+                        <h3 class="stat-value">{{ total_maintenance }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-icon bg-info">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Pending Tasks</p>
+                        <h3 class="stat-value">{{ pending_maintenance }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-icon bg-success">
+                        <i class="fas fa-money-bill"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Total Cost</p>
+                        <h3 class="stat-value">₦{{ total_costs|floatformat:0 }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    {% if overdue_maintenance > 0 %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-danger" role="alert">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>{{ overdue_maintenance }} Overdue Maintenance Task{{ overdue_maintenance|pluralize }}!</strong>
+                Please attend to these tasks immediately.
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'carmaintenance:car_create' %}" class="btn btn-primary me-2">
+                        <i class="fas fa-plus"></i> Add Vehicle
+                    </a>
+                    <a href="{% url 'carmaintenance:maintenance_create' %}" class="btn btn-success me-2">
+                        <i class="fas fa-tools"></i> Log Maintenance
+                    </a>
+                    <a href="{% url 'carmaintenance:car_list' %}" class="btn btn-info me-2">
+                        <i class="fas fa-list"></i> View All Vehicles
+                    </a>
+                    <a href="{% url 'carmaintenance:maintenance_list' %}" class="btn btn-warning">
+                        <i class="fas fa-history"></i> View All Records
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Maintenance -->
+    {% if upcoming_maintenance %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-calendar"></i> Upcoming Maintenance (Next 30 Days)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Vehicle</th>
+                                    <th>Maintenance Type</th>
+                                    <th>Due Date</th>
+                                    <th>Days Left</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in upcoming_maintenance %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ record.car }}</strong><br>
+                                        <small class="text-muted">{{ record.car.license_plate }}</small>
+                                    </td>
+                                    <td>{{ record.get_maintenance_type_display }}</td>
+                                    <td>{{ record.next_due_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        {% if record.days_until_due > 0 %}
+                                            <span class="badge bg-success">{{ record.days_until_due }} days</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Overdue</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'carmaintenance:car_detail' record.car.pk %}" class="btn btn-sm btn-primary">
+                                            View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                No upcoming maintenance scheduled in the next 30 days.
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

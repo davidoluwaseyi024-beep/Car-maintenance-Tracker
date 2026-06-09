@@ -1,0 +1,223 @@
+{% extends 'carmaintenance/base.html' %}
+
+{% block title %}{% if is_create %}Log Maintenance{% else %}Edit Maintenance{% endif %} - Car Maintenance{% endblock %}
+
+{% block page_icon %}<i class="fas fa-tools"></i>{% endblock %}
+{% block page_heading %}{% if is_create %}Log Maintenance Record{% else %}Edit Maintenance Record{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit"></i>
+                        {% if is_create %}Log New Maintenance{% else %}Edit Maintenance Record{% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                        {% csrf_token %}
+
+                        <!-- Basic Information Section -->
+                        <fieldset class="mb-4">
+                            <legend class="fs-5 mb-3">
+                                <i class="fas fa-car"></i> Basic Information
+                            </legend>
+
+                            <div class="mb-3">
+                                <label for="{{ form.car.id_for_label }}" class="form-label">
+                                    Vehicle <span class="text-danger">*</span>
+                                </label>
+                                {{ form.car }}
+                                {% if form.car.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.car.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.maintenance_type.id_for_label }}" class="form-label">
+                                    Maintenance Type <span class="text-danger">*</span>
+                                </label>
+                                {{ form.maintenance_type }}
+                                {% if form.maintenance_type.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.maintenance_type.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.description.id_for_label }}" class="form-label">
+                                    Description
+                                </label>
+                                {{ form.description }}
+                                <small class="form-text text-muted">
+                                    Detailed description of the maintenance performed
+                                </small>
+                            </div>
+                        </fieldset>
+
+                        <!-- Service Details Section -->
+                        <fieldset class="mb-4">
+                            <legend class="fs-5 mb-3">
+                                <i class="fas fa-briefcase"></i> Service Details
+                            </legend>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.date_performed.id_for_label }}" class="form-label">
+                                        Date Performed <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.date_performed }}
+                                    {% if form.date_performed.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.date_performed.errors.0 }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.cost.id_for_label }}" class="form-label">
+                                        Cost (₦) <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.cost }}
+                                    {% if form.cost.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.cost.errors.0 }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.mileage.id_for_label }}" class="form-label">
+                                        Mileage (km) <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.mileage }}
+                                    {% if form.mileage.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.mileage.errors.0 }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.service_provider.id_for_label }}" class="form-label">
+                                        Service Provider
+                                    </label>
+                                    {{ form.service_provider }}
+                                    <small class="form-text text-muted">
+                                        Name of the mechanic or service center
+                                    </small>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- Schedule Section -->
+                        <fieldset class="mb-4">
+                            <legend class="fs-5 mb-3">
+                                <i class="fas fa-calendar"></i> Next Scheduled Maintenance
+                            </legend>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.next_due_date.id_for_label }}" class="form-label">
+                                        Next Due Date
+                                    </label>
+                                    {{ form.next_due_date }}
+                                    <small class="form-text text-muted">
+                                        When should this maintenance be repeated?
+                                    </small>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.next_due_mileage.id_for_label }}" class="form-label">
+                                        Next Due Mileage (km)
+                                    </label>
+                                    {{ form.next_due_mileage }}
+                                    <small class="form-text text-muted">
+                                        At what mileage should this be repeated?
+                                    </small>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- Additional Information Section -->
+                        <fieldset class="mb-4">
+                            <legend class="fs-5 mb-3">
+                                <i class="fas fa-clipboard"></i> Additional Information
+                            </legend>
+
+                            <div class="mb-3">
+                                <label for="{{ form.notes.id_for_label }}" class="form-label">
+                                    Notes
+                                </label>
+                                {{ form.notes }}
+                                <small class="form-text text-muted">
+                                    Any additional notes about this maintenance
+                                </small>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    {{ form.completed }}
+                                    <label class="form-check-label" for="{{ form.completed.id_for_label }}">
+                                        Mark this maintenance as completed
+                                    </label>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2 justify-content-between">
+                            <div>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save"></i>
+                                    {% if is_create %}Log Maintenance{% else %}Update Record{% endif %}
+                                </button>
+                                <a href="{% url 'carmaintenance:maintenance_list' %}" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control, .form-select, textarea {
+        border-radius: 0.5rem;
+        border: 1px solid #ddd;
+    }
+
+    .form-control:focus, .form-select:focus, textarea:focus {
+        border-color: #28a745;
+        box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+    }
+
+    fieldset {
+        padding: 1rem;
+        border: 1px solid #e9ecef;
+        border-radius: 0.5rem;
+        background-color: #f8f9fa;
+    }
+
+    legend {
+        color: #28a745;
+        font-weight: 600;
+    }
+
+    textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+</style>
+{% endblock %}

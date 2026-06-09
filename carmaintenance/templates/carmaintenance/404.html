@@ -1,0 +1,30 @@
+{% extends 'carmaintenance/base.html' %}
+
+{% block title %}Page Not Found - Car Maintenance{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="mb-4">
+                <i class="fas fa-exclamation-circle" style="font-size: 5rem; color: #dc3545;"></i>
+            </div>
+
+            <h1 class="display-1 fw-bold">404</h1>
+            <h2 class="mb-3">Page Not Found</h2>
+            <p class="text-muted mb-4">
+                The page you are looking for does not exist or has been moved.
+            </p>
+
+            <div class="d-flex gap-2 justify-content-center">
+                <a href="{% url 'carmaintenance:index' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-home"></i> Go to Home
+                </a>
+                <a href="javascript:history.back()" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-arrow-left"></i> Go Back
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

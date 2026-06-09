@@ -1,0 +1,137 @@
+{% extends 'carmaintenance/base.html' %}
+
+{% block title %}{{ car }} - Details{% endblock %}
+
+{% block page_icon %}<i class="fas fa-car"></i>{% endblock %}
+{% block page_heading %}{{ car }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Action Buttons -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'carmaintenance:car_update' car.pk %}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <a href="{% url 'carmaintenance:maintenance_create' car.pk %}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Add Maintenance
+            </a>
+            <a href="{% url 'carmaintenance:car_delete' car.pk %}" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Delete
+            </a>
+            <a href="{% url 'carmaintenance:car_list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <!-- Vehicle Information -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Vehicle Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Make:</strong> {{ car.make }}</p>
+                    <p><strong>Model:</strong> {{ car.model }}</p>
+                    <p><strong>Year:</strong> {{ car.year }}</p>
+                    <p><strong>License Plate:</strong> <span class="badge bg-primary">{{ car.license_plate }}</span></p>
+                    <p><strong>Owner:</strong> {{ car.owner_name }}</p>
+                    <p><strong>Current Mileage:</strong> {{ car.current_mileage|floatformat:0 }} km</p>
+                    <p><strong>Fuel Type:</strong> {{ car.get_fuel_type_display }}</p>
+                    <p><strong>Color:</strong> {{ car.color|default:"Not specified" }}</p>
+                    <p><strong>VIN:</strong> {{ car.vin|default:"Not specified" }}</p>
+                    <p><strong>Status:</strong>
+                        {% if car.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-danger">Inactive</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <p>
+                        <strong>Total Maintenance Records:</strong><br>
+                        <span class="fs-4 text-primary">{{ maintenance_records.count }}</span>
+                    </p>
+                    <p>
+                        <strong>Total Maintenance Cost:</strong><br>
+                        <span class="fs-4 text-success">₦{{ total_maintenance_cost|floatformat:2 }}</span>
+                    </p>
+                    {% if upcoming_maintenance %}
+                    <p>
+                        <strong>Next Scheduled Maintenance:</strong><br>
+                        {{ upcoming_maintenance.get_maintenance_type_display }}<br>
+                        <small class="text-muted">{{ upcoming_maintenance.next_due_date|date:"M d, Y" }}</small>
+                    </p>
+                    {% else %}
+                    <p class="text-muted">No upcoming maintenance scheduled</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Maintenance -->
+    {% if maintenance_records %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> Recent Maintenance Records</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Date</th>
+                                    <th>Cost</th>
+                                    <th>Mileage</th>
+                                    <th>Provider</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in maintenance_records %}
+                                <tr>
+                                    <td>{{ record.get_maintenance_type_display }}</td>
+                                    <td>{{ record.date_performed|date:"M d, Y" }}</td>
+                                    <td>₦{{ record.cost|floatformat:2 }}</td>
+                                    <td>{{ record.mileage|floatformat:0 }} km</td>
+                                    <td>{{ record.service_provider|default:"—" }}</td>
+                                    <td>
+                                        {% if record.completed %}
+                                            <span class="badge bg-success">Completed</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        No maintenance records yet. <a href="{% url 'carmaintenance:maintenance_create' car.pk %}">Add one now</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
